@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuality } from '../context/QualityContext'
-import { Plus, Trash2, ArrowLeft } from 'lucide-react'
+import { Plus, Trash2, ArrowLeft, Paperclip } from 'lucide-react'
+import FileUploader from '../components/FileUploader'
+import AttachmentList from '../components/AttachmentList'
 
 const inspectionTypes = ['来料检验', '过程检验', '成品检验']
 
 export default function InspectionForm() {
   const navigate = useNavigate()
   const { createInspection } = useQuality()
+  const [relatedId, setRelatedId] = useState('')
+  const [attachments, setAttachments] = useState([])
   const [form, setForm] = useState({
     inspectionNo: '', type: '来料检验', productName: '', productCode: '', batchNo: '',
     supplier: '', quantity: '', sampleSize: '', inspector: '', inspectionDate: '', remarks: '',
@@ -30,13 +34,20 @@ export default function InspectionForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    await createInspection({
+    const result = await createInspection({
       ...form,
       quantity: Number(form.quantity),
       sampleSize: Number(form.sampleSize),
       inspectionDate: new Date(form.inspectionDate)
     })
-    navigate('/inspections')
+    if (result?.success && result.data?._id) {
+      setRelatedId(result.data._id)
+    }
+    if (!relatedId && result?.success && result.data?._id) {
+      setTimeout(() => navigate('/inspections'), 1500)
+    } else {
+      navigate('/inspections')
+    }
   }
 
   return (
@@ -79,6 +90,26 @@ export default function InspectionForm() {
               <div><button type="button" onClick={() => removeItem(i)} className="text-gray-400 hover:text-red-500 p-2"><Trash2 size={16} /></button></div>
             </div>
           ))}
+        </div>
+
+        <div className="card space-y-4">
+          <div className="flex items-center gap-2">
+            <Paperclip size={16} className="text-gray-500" />
+            <h3 className="text-sm font-semibold text-gray-700">附件（检验报告照片等）</h3>
+          </div>
+          <FileUploader
+            relatedType="Inspection"
+            relatedId={relatedId}
+            uploadedBy={form.inspector}
+            attachments={attachments}
+            setAttachments={setAttachments}
+          />
+          <AttachmentList
+            relatedType="Inspection"
+            relatedId={relatedId}
+            attachments={attachments}
+            setAttachments={setAttachments}
+          />
         </div>
 
         <div className="flex justify-end gap-3">

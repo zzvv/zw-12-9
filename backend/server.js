@@ -1,11 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 const connectDB = require('./config/db');
 const inspectionRoutes = require('./routes/inspections');
 const ncrRoutes = require('./routes/ncr');
 const capaRoutes = require('./routes/capa');
 const dashboardRoutes = require('./routes/dashboard');
+const attachmentRoutes = require('./routes/attachments');
 
 dotenv.config();
 connectDB();
@@ -16,10 +18,13 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 app.use('/api/inspections', inspectionRoutes);
 app.use('/api/ncr', ncrRoutes);
 app.use('/api/capa', capaRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/attachments', attachmentRoutes);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

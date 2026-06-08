@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuality } from '../context/QualityContext'
-import { Plus, Trash2, ArrowLeft } from 'lucide-react'
+import { Plus, Trash2, ArrowLeft, Paperclip } from 'lucide-react'
+import FileUploader from '../components/FileUploader'
+import AttachmentList from '../components/AttachmentList'
 
 const sourceTypes = ['NCR', '客户投诉', '内审', '管理评审', '其他']
 
 export default function CAPAForm() {
   const navigate = useNavigate()
   const { createCAPA } = useQuality()
+  const [relatedId, setRelatedId] = useState('')
+  const [attachments, setAttachments] = useState([])
   const [form, setForm] = useState({
     capaNo: '', ncrId: '', sourceType: 'NCR', problemStatement: '', rootCauseAnalysis: '',
     verificationMethod: '', verificationResult: '', verifiedBy: '', verifiedAt: '', status: '待启动',
@@ -30,11 +34,18 @@ export default function CAPAForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    await createCAPA({
+    const result = await createCAPA({
       ...form,
       verifiedAt: form.verifiedAt ? new Date(form.verifiedAt) : undefined
     })
-    navigate('/capa')
+    if (result?.success && result.data?._id) {
+      setRelatedId(result.data._id)
+    }
+    if (!relatedId && result?.success && result.data?._id) {
+      setTimeout(() => navigate('/capa'), 1500)
+    } else {
+      navigate('/capa')
+    }
   }
 
   return (
@@ -82,6 +93,26 @@ export default function CAPAForm() {
             <div><label className="form-label">验证人</label><input className="form-input" value={form.verifiedBy} onChange={e => setForm({ ...form, verifiedBy: e.target.value })} /></div>
           </div>
           <div><label className="form-label">验证日期</label><input type="date" className="form-input" value={form.verifiedAt} onChange={e => setForm({ ...form, verifiedAt: e.target.value })} /></div>
+        </div>
+
+        <div className="card space-y-4">
+          <div className="flex items-center gap-2">
+            <Paperclip size={16} className="text-gray-500" />
+            <h3 className="text-sm font-semibold text-gray-700">附件（验证证据、相关文档等）</h3>
+          </div>
+          <FileUploader
+            relatedType="CAPA"
+            relatedId={relatedId}
+            uploadedBy={form.verifiedBy}
+            attachments={attachments}
+            setAttachments={setAttachments}
+          />
+          <AttachmentList
+            relatedType="CAPA"
+            relatedId={relatedId}
+            attachments={attachments}
+            setAttachments={setAttachments}
+          />
         </div>
 
         <div className="flex justify-end gap-3">

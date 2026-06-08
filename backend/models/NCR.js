@@ -17,7 +17,8 @@ const ncrSchema = new mongoose.Schema({
   reportedBy: { type: String, required: true },
   reportedAt: { type: Date, default: Date.now },
   closedAt: { type: Date },
-  status: { type: String, enum: ['待处理', '处理中', '已关闭'], default: '待处理' }
+  status: { type: String, enum: ['待处理', '处理中', '已关闭'], default: '待处理' },
+  attachments: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Attachment' }]
 }, { timestamps: true });
 
 module.exports = mongoose.model('NCR', ncrSchema);

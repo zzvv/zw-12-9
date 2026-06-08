@@ -23,7 +23,8 @@ const inspectionSchema = new mongoose.Schema({
   inspector: { type: String, required: true },
   inspectionDate: { type: Date, required: true },
   conclusion: { type: String, enum: ['合格', '不合格', '待定'], default: '待定' },
-  remarks: { type: String }
+  remarks: { type: String },
+  attachments: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Attachment' }]
 }, { timestamps: true });
 
 inspectionSchema.pre('save', function(next) {

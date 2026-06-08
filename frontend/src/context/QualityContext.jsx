@@ -69,6 +69,46 @@ export const QualityProvider = ({ children }) => {
     return res.data
   }
 
+  const fetchAttachments = async (relatedType, relatedId) => {
+    const res = await axios.get(`${API_BASE}/attachments/${relatedType}/${relatedId}`)
+    return res.data
+  }
+
+  const uploadAttachment = async (relatedType, relatedId, file, uploadedBy = '', onProgress) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('relatedType', relatedType)
+    formData.append('relatedId', relatedId)
+    if (uploadedBy) formData.append('uploadedBy', uploadedBy)
+
+    const res = await axios.post(`${API_BASE}/attachments`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (progressEvent) => {
+        if (onProgress && progressEvent.total) {
+          const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+          onProgress(percent)
+        }
+      }
+    })
+    return res.data
+  }
+
+  const deleteAttachment = async (id) => {
+    const res = await axios.delete(`${API_BASE}/attachments/${id}`)
+    return res.data
+  }
+
+  const getAttachmentUrl = (attachment) => {
+    if (!attachment) return ''
+    const relPath = attachment.filePath ? attachment.filePath.split('uploads')[1] : ''
+    if (relPath) return `/uploads${relPath}`
+    return `/api/attachments/download/${attachment._id}`
+  }
+
+  const getAttachmentDownloadUrl = (attachment) => {
+    return `${API_BASE}/attachments/download/${attachment._id}`
+  }
+
   useEffect(() => {
     fetchInspections()
     fetchNCRs()
@@ -80,7 +120,9 @@ export const QualityProvider = ({ children }) => {
     <QualityContext.Provider value={{
       inspections, ncrs, capas, stats, loading,
       fetchInspections, fetchNCRs, fetchCAPAs, fetchStats,
-      createInspection, createNCR, createCAPA
+      createInspection, createNCR, createCAPA,
+      fetchAttachments, uploadAttachment, deleteAttachment,
+      getAttachmentUrl, getAttachmentDownloadUrl
     }}>
       {children}
     </QualityContext.Provider>

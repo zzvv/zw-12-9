@@ -20,7 +20,8 @@ const capaSchema = new mongoose.Schema({
   verificationResult: { type: String, enum: ['有效', '无效', '待验证', ''], default: '' },
   verifiedBy: { type: String },
   verifiedAt: { type: Date },
-  status: { type: String, enum: ['待启动', '进行中', '待验证', '已关闭'], default: '待启动' }
+  status: { type: String, enum: ['待启动', '进行中', '待验证', '已关闭'], default: '待启动' },
+  attachments: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Attachment' }]
 }, { timestamps: true });
 
 module.exports = mongoose.model('CAPA', capaSchema);

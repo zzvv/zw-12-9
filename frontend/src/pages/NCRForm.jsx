@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuality } from '../context/QualityContext'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Paperclip } from 'lucide-react'
+import FileUploader from '../components/FileUploader'
+import AttachmentList from '../components/AttachmentList'
 
 const severities = ['轻微', '一般', '严重', '致命']
 const defectTypes = ['外观', '尺寸', '性能', '材质', '包装', '其他']
@@ -11,6 +13,8 @@ const dispositions = ['让步接收', '返工', '返修', '报废', '退货', '�
 export default function NCRForm() {
   const navigate = useNavigate()
   const { createNCR } = useQuality()
+  const [relatedId, setRelatedId] = useState('')
+  const [attachments, setAttachments] = useState([])
   const [form, setForm] = useState({
     ncrNo: '', inspectionId: '', productName: '', productCode: '', batchNo: '',
     problemDescription: '', severity: '一般', defectType: '外观', foundAt: '来料检验',
@@ -20,11 +24,18 @@ export default function NCRForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    await createNCR({
+    const result = await createNCR({
       ...form,
       reportedAt: new Date(form.reportedAt)
     })
-    navigate('/ncr')
+    if (result?.success && result.data?._id) {
+      setRelatedId(result.data._id)
+    }
+    if (!relatedId && result?.success && result.data?._id) {
+      setTimeout(() => navigate('/ncr'), 1500)
+    } else {
+      navigate('/ncr')
+    }
   }
 
   return (
@@ -58,6 +69,27 @@ export default function NCRForm() {
           </div>
           <div><label className="form-label">报告日期 *</label><input required type="date" className="form-input" value={form.reportedAt} onChange={e => setForm({ ...form, reportedAt: e.target.value })} /></div>
         </div>
+
+        <div className="card space-y-4">
+          <div className="flex items-center gap-2">
+            <Paperclip size={16} className="text-gray-500" />
+            <h3 className="text-sm font-semibold text-gray-700">附件（不合格品图片、证据等）</h3>
+          </div>
+          <FileUploader
+            relatedType="NCR"
+            relatedId={relatedId}
+            uploadedBy={form.reportedBy}
+            attachments={attachments}
+            setAttachments={setAttachments}
+          />
+          <AttachmentList
+            relatedType="NCR"
+            relatedId={relatedId}
+            attachments={attachments}
+            setAttachments={setAttachments}
+          />
+        </div>
+
         <div className="flex justify-end gap-3">
           <button type="button" onClick={() => navigate(-1)} className="btn-secondary">取消</button>
           <button type="submit" className="btn-primary">保存</button>
