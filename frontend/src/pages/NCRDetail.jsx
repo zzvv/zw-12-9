@@ -22,7 +22,7 @@ const statusStyle = (s) => {
 export default function NCRDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { ncrs, fetchNCRs } = useQuality()
+  const { ncrs, fetchNCRs, fetchAttachments } = useQuality()
   const [attachments, setAttachments] = useState([])
   const [data, setData] = useState(null)
 
@@ -39,6 +39,14 @@ export default function NCRDetail() {
     const found = ncrs.find(i => i._id === id)
     if (found) setData(found)
   }, [ncrs, id])
+
+  useEffect(() => {
+    if (id) {
+      fetchAttachments('NCR', id).then(res => {
+        if (res.success) setAttachments(res.data)
+      })
+    }
+  }, [id, fetchAttachments])
 
   if (!data) {
     return (

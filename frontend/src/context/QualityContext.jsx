@@ -100,12 +100,18 @@ export const QualityProvider = ({ children }) => {
 
   const getAttachmentUrl = (attachment) => {
     if (!attachment) return ''
+    if (attachment.url) return attachment.url
+    const subDirMap = { Inspection: 'inspections', NCR: 'ncr', CAPA: 'capa' }
+    const subDir = subDirMap[attachment.relatedType] || 'misc'
+    if (attachment.fileName) return `/uploads/${subDir}/${attachment.fileName}`
     const relPath = attachment.filePath ? attachment.filePath.split('uploads')[1] : ''
-    if (relPath) return `/uploads${relPath}`
+    if (relPath) return `/uploads${relPath.replace(/\\/g, '/')}`
     return `/api/attachments/download/${attachment._id}`
   }
 
   const getAttachmentDownloadUrl = (attachment) => {
+    if (!attachment) return ''
+    if (attachment.downloadUrl) return attachment.downloadUrl
     return `${API_BASE}/attachments/download/${attachment._id}`
   }
 

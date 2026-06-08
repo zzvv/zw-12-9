@@ -36,12 +36,14 @@ export default function AttachmentList({
   const { fetchAttachments, deleteAttachment, getAttachmentUrl, getAttachmentDownloadUrl } = useQuality()
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewIndex, setPreviewIndex] = useState(0)
-  const [loading, setLoading] = useState(!attachments && relatedId)
+  const [loading, setLoading] = useState(false)
+  const [loadedId, setLoadedId] = useState(null)
 
   useEffect(() => {
-    if (relatedId && !attachments) {
-      loadAttachments()
-    }
+    if (!relatedId) return
+    const hasList = Array.isArray(attachments) && attachments.length > 0
+    if (hasList && loadedId === relatedId) return
+    loadAttachments()
   }, [relatedId])
 
   const loadAttachments = async () => {
@@ -52,12 +54,13 @@ export default function AttachmentList({
       if (res.success && setAttachments) {
         setAttachments(res.data)
       }
+      setLoadedId(relatedId)
     } finally {
       setLoading(false)
     }
   }
 
-  const list = attachments || []
+  const list = Array.isArray(attachments) ? attachments : []
   const imageAttachments = list.filter(a => isImage(a)).map(a => ({
     ...a,
     url: getAttachmentUrl(a),

@@ -15,7 +15,7 @@ const conclusionStyle = (c) => {
 export default function InspectionDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { inspections, fetchInspections } = useQuality()
+  const { inspections, fetchInspections, fetchAttachments } = useQuality()
   const [attachments, setAttachments] = useState([])
   const [data, setData] = useState(null)
 
@@ -32,6 +32,14 @@ export default function InspectionDetail() {
     const found = inspections.find(i => i._id === id)
     if (found) setData(found)
   }, [inspections, id])
+
+  useEffect(() => {
+    if (id) {
+      fetchAttachments('Inspection', id).then(res => {
+        if (res.success) setAttachments(res.data)
+      })
+    }
+  }, [id, fetchAttachments])
 
   if (!data) {
     return (

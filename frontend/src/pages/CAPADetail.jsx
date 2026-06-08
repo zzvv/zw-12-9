@@ -23,7 +23,7 @@ const actionStatusStyle = (s) => {
 export default function CAPADetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { capas, fetchCAPAs } = useQuality()
+  const { capas, fetchCAPAs, fetchAttachments } = useQuality()
   const [attachments, setAttachments] = useState([])
   const [data, setData] = useState(null)
 
@@ -40,6 +40,14 @@ export default function CAPADetail() {
     const found = capas.find(i => i._id === id)
     if (found) setData(found)
   }, [capas, id])
+
+  useEffect(() => {
+    if (id) {
+      fetchAttachments('CAPA', id).then(res => {
+        if (res.success) setAttachments(res.data)
+      })
+    }
+  }, [id, fetchAttachments])
 
   if (!data) {
     return (
