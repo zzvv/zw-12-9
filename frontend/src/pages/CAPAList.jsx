@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Plus, Search } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Plus, Search, Eye } from 'lucide-react'
 import { useQuality } from '../context/QualityContext'
 import moment from 'moment'
 
@@ -9,6 +9,7 @@ const statuses = ['待启动', '进行中', '待验证', '已关闭']
 
 export default function CAPAList() {
   const { capas, loading, fetchCAPAs } = useQuality()
+  const navigate = useNavigate()
   const [filters, setFilters] = useState({ keyword: '', sourceType: '', status: '' })
 
   const handleFilter = (key, value) => {
@@ -57,7 +58,11 @@ export default function CAPAList() {
         <div className="space-y-3">
           {capas.length === 0 && <div className="card text-center py-12 text-gray-400">暂无CAPA记录</div>}
           {capas.map(capa => (
-            <div key={capa._id} className="card py-4 hover:shadow-md transition-shadow">
+            <div
+              key={capa._id}
+              className="card py-4 hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => navigate(`/capa/${capa._id}`)}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-mono text-gray-400">{capa.capaNo}</span>
@@ -68,8 +73,21 @@ export default function CAPAList() {
                       验证{capa.verificationResult}
                     </span>
                   )}
+                  {capa.attachments && capa.attachments.length > 0 && (
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">附件 {capa.attachments.length}</span>
+                  )}
                 </div>
-                <span className="text-sm text-gray-500">{moment(capa.createdAt).format('YYYY-MM-DD')}</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm text-gray-500">{moment(capa.createdAt).format('YYYY-MM-DD')}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); navigate(`/capa/${capa._id}`) }}
+                    className="p-1.5 text-gray-400 hover:text-blue-500 rounded hover:bg-blue-50"
+                    title="查看详情"
+                  >
+                    <Eye size={16} />
+                  </button>
+                </div>
               </div>
               <div className="mt-2 text-sm font-medium text-gray-800">{capa.problemStatement}</div>
               <div className="mt-1 text-xs text-gray-400">根因: {capa.rootCauseAnalysis.slice(0, 80)}...</div>

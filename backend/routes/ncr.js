@@ -16,7 +16,7 @@ router.get('/', async (req, res) => {
         { problemDescription: { $regex: keyword, $options: 'i' } }
       ];
     }
-    const list = await NCR.find(filter).populate('inspectionId', 'inspectionNo').sort({ createdAt: -1 });
+    const list = await NCR.find(filter).populate('inspectionId', 'inspectionNo').populate('attachments', '_id').sort({ createdAt: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

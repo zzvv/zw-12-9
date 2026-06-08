@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Plus, Search } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Plus, Search, Eye } from 'lucide-react'
 import { useQuality } from '../context/QualityContext'
 import moment from 'moment'
 
@@ -9,6 +9,7 @@ const defectTypes = ['外观', '尺寸', '性能', '材质', '包装', '其他']
 
 export default function NCRList() {
   const { ncrs, loading, fetchNCRs } = useQuality()
+  const navigate = useNavigate()
   const [filters, setFilters] = useState({ keyword: '', severity: '', defectType: '' })
 
   const handleFilter = (key, value) => {
@@ -63,7 +64,11 @@ export default function NCRList() {
         <div className="space-y-3">
           {ncrs.length === 0 && <div className="card text-center py-12 text-gray-400">暂无NCR记录</div>}
           {ncrs.map(ncr => (
-            <div key={ncr._id} className="card py-4 hover:shadow-md transition-shadow">
+            <div
+              key={ncr._id}
+              className="card py-4 hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => navigate(`/ncr/${ncr._id}`)}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-mono text-gray-400">{ncr.ncrNo}</span>
@@ -71,8 +76,21 @@ export default function NCRList() {
                   <span className={`text-xs px-2 py-0.5 rounded-full border ${severityStyle(ncr.severity)}`}>{ncr.severity}</span>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{ncr.defectType}</span>
                   <span className={`text-xs px-2 py-0.5 rounded-full ${statusStyle(ncr.status)}`}>{ncr.status}</span>
+                  {ncr.attachments && ncr.attachments.length > 0 && (
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">附件 {ncr.attachments.length}</span>
+                  )}
                 </div>
-                <span className="text-sm text-gray-500">{moment(ncr.reportedAt).format('YYYY-MM-DD')}</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm text-gray-500">{moment(ncr.reportedAt).format('YYYY-MM-DD')}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); navigate(`/ncr/${ncr._id}`) }}
+                    className="p-1.5 text-gray-400 hover:text-blue-500 rounded hover:bg-blue-50"
+                    title="查看详情"
+                  >
+                    <Eye size={16} />
+                  </button>
+                </div>
               </div>
               <div className="mt-2 text-sm text-gray-600">{ncr.problemDescription}</div>
               <div className="mt-2 text-xs text-gray-400 flex gap-4">

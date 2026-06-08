@@ -14,7 +14,7 @@ router.get('/', async (req, res) => {
         { problemStatement: { $regex: keyword, $options: 'i' } }
       ];
     }
-    const list = await CAPA.find(filter).populate('ncrId', 'ncrNo').sort({ createdAt: -1 });
+    const list = await CAPA.find(filter).populate('ncrId', 'ncrNo').populate('attachments', '_id').sort({ createdAt: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

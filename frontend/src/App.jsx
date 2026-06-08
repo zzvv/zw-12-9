@@ -4,10 +4,13 @@ import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import InspectionList from './pages/InspectionList'
 import InspectionForm from './pages/InspectionForm'
+import InspectionDetail from './pages/InspectionDetail'
 import NCRList from './pages/NCRList'
 import NCRForm from './pages/NCRForm'
+import NCRDetail from './pages/NCRDetail'
 import CAPAList from './pages/CAPAList'
 import CAPAForm from './pages/CAPAForm'
+import CAPADetail from './pages/CAPADetail'
 import QualityReport from './pages/QualityReport'
 
 function App() {
@@ -18,10 +21,13 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="inspections" element={<InspectionList />} />
           <Route path="inspections/new" element={<InspectionForm />} />
+          <Route path="inspections/:id" element={<InspectionDetail />} />
           <Route path="ncr" element={<NCRList />} />
           <Route path="ncr/new" element={<NCRForm />} />
+          <Route path="ncr/:id" element={<NCRDetail />} />
           <Route path="capa" element={<CAPAList />} />
           <Route path="capa/new" element={<CAPAForm />} />
+          <Route path="capa/:id" element={<CAPADetail />} />
           <Route path="reports" element={<QualityReport />} />
         </Route>
       </Routes>

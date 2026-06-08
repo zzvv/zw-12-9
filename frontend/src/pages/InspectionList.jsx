@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Plus, Search, Filter } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Plus, Search, Filter, Eye } from 'lucide-react'
 import { useQuality } from '../context/QualityContext'
 import moment from 'moment'
 
@@ -9,6 +9,7 @@ const conclusions = ['合格', '不合格', '待定']
 
 export default function InspectionList() {
   const { inspections, loading, fetchInspections } = useQuality()
+  const navigate = useNavigate()
   const [filters, setFilters] = useState({ keyword: '', type: '', conclusion: '', startDate: '', endDate: '' })
 
   const handleFilter = (key, value) => {
@@ -60,15 +61,32 @@ export default function InspectionList() {
         <div className="space-y-3">
           {inspections.length === 0 && <div className="card text-center py-12 text-gray-400">暂无检验记录</div>}
           {inspections.map(ins => (
-            <div key={ins._id} className="card py-4 hover:shadow-md transition-shadow">
+            <div
+              key={ins._id}
+              className="card py-4 hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => navigate(`/inspections/${ins._id}`)}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-mono text-gray-400">{ins.inspectionNo}</span>
                   <span className="text-sm font-semibold">{ins.productName}</span>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{ins.type}</span>
                   <span className={`text-xs px-2 py-0.5 rounded-full ${conclusionStyle(ins.conclusion)}`}>{ins.conclusion}</span>
+                  {ins.attachments && ins.attachments.length > 0 && (
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">附件 {ins.attachments.length}</span>
+                  )}
                 </div>
-                <div className="text-sm text-gray-500">{moment(ins.inspectionDate).format('YYYY-MM-DD')}</div>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm text-gray-500">{moment(ins.inspectionDate).format('YYYY-MM-DD')}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); navigate(`/inspections/${ins._id}`) }}
+                    className="p-1.5 text-gray-400 hover:text-blue-500 rounded hover:bg-blue-50"
+                    title="查看详情"
+                  >
+                    <Eye size={16} />
+                  </button>
+                </div>
               </div>
               <div className="mt-2 text-sm text-gray-500 grid grid-cols-4 gap-4">
                 <div>编号: {ins.productCode}</div>

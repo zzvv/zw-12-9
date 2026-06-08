@@ -21,7 +21,7 @@ router.get('/', async (req, res) => {
         { batchNo: { $regex: keyword, $options: 'i' } }
       ];
     }
-    const list = await Inspection.find(filter).sort({ inspectionDate: -1 });
+    const list = await Inspection.find(filter).populate('attachments', '_id').sort({ inspectionDate: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
